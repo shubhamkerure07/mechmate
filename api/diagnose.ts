@@ -40,8 +40,8 @@ export default async function handler(req: any, res: any) {
     })
   }
 
-  const body: ServerDiagnosticRequest = req.body || {}
-  const symptoms = (body.symptoms || '').trim()
+  const body: ServerDiagnosticRequest = req.body && typeof req.body === 'object' ? req.body : ({} as ServerDiagnosticRequest)
+  const symptoms = typeof body.symptoms === 'string' ? body.symptoms.trim() : ''
 
   if (!symptoms || symptoms.length < 3) {
     return res.status(400).json({ error: 'Valid symptom description is required (min 3 chars).' })
@@ -52,8 +52,9 @@ export default async function handler(req: any, res: any) {
     return res.status(413).json({ error: 'Symptom description exceeds safety limit of 2,500 characters.' })
   }
 
-  const vehicleContext = body.vehicle
-    ? `Vehicle Context: ${body.vehicle.year || ''} ${body.vehicle.make || ''} ${body.vehicle.model || ''} (${body.vehicle.fuelType || 'Unknown Fuel'}, ${body.vehicle.transmission || 'Unknown Gearbox'}, ${body.vehicle.odometerKm ? body.vehicle.odometerKm + ' km' : 'Mileage unspecified'}, Region: ${body.vehicle.region || 'India'}).`
+  const safeVehicle = body.vehicle && typeof body.vehicle === 'object' ? body.vehicle : null
+  const vehicleContext = safeVehicle
+    ? `Vehicle Context: ${Number.isFinite(safeVehicle.year) ? safeVehicle.year : ''} ${String(safeVehicle.make || '').slice(0, 60)} ${String(safeVehicle.model || '').slice(0, 60)} (${String(safeVehicle.fuelType || 'Unknown Fuel').slice(0, 40)}, ${String(safeVehicle.transmission || 'Unknown Gearbox').slice(0, 40)}, ${Number.isFinite(safeVehicle.odometerKm) ? safeVehicle.odometerKm + ' km' : 'Mileage unspecified'}, Region: ${String(safeVehicle.region || 'India').slice(0, 80)}).`
     : 'Vehicle Context: Generic / Unspecified vehicle (provide conservative general guidance).'
 
   const systemInstruction = `You are MechMate, an elite automotive intelligence and diagnostic advisor for car owners in India.
@@ -82,10 +83,12 @@ Do not claim certainty. Keep tone professional, technical yet accessible, with c
     const contents = []
     if (body.conversationHistory && Array.isArray(body.conversationHistory)) {
       for (const msg of body.conversationHistory.slice(-6)) {
-        contents.push({
-          role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.content }]
-        })
+        if (msg && typeof msg === 'object' && typeof msg.content === 'string') {
+          contents.push({
+            role: msg.role === 'user' ? 'user' : 'model',
+            parts: [{ text: msg.content.slice(0, 2000) }]
+          })
+        }
       }
     }
     contents.push({
@@ -94,13 +97,13 @@ Do not claim certainty. Keep tone professional, technical yet accessible, with c
     })
 
     const isOAuthToken = apiKey.startsWith('AQ.')
-    const url = isOAuthToken
-      ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
-      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (isOAuthToken) {
       headers['Authorization'] = `Bearer ${apiKey}`
+    } else {
+      headers['x-goog-api-key'] = apiKey
     }
 
     const controller = new AbortController()

@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Vitest](https://img.shields.io/badge/Tests-32_Passing-10b981?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Tests-40_Passing-10b981?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
 <br/>
@@ -137,7 +137,7 @@ When a vehicle exhibits an unusual sound, vibration, warning light, or overheati
 - **Styling**: Pure CSS3 automotive dark cockpit design system (`Plus Jakarta Sans` & `JetBrains Mono`)
 - **Backend**: Vercel Serverless Function (`api/diagnose.ts`) + Vite dev middleware
 - **AI Acceleration**: Google Gemini 1.5 Flash API (server-side only) + Mechatronic Fallback Engine
-- **Testing**: Vitest 2.1 (32 automated unit and integration tests)
+- **Testing**: Vitest 2.1 (40 automated unit and integration tests across 7 suites)
 
 ---
 
@@ -151,7 +151,7 @@ When a vehicle exhibits an unusual sound, vibration, warning light, or overheati
 
 ## 🧪 6. Automated Testing Suite
 
-MechMate includes 32 automated tests covering core automotive domain logic and all 10 user requirement scenarios:
+MechMate includes 40 automated tests across 7 test suites covering core automotive domain logic, token/admin services, and all 10 user requirement scenarios:
 
 ```bash
 # Run test suite
@@ -163,6 +163,8 @@ npm test
 - `src/tests/diagnosticEngine.test.ts`: 6 tests verifying symptom intake, follow-up synthesis, hypothesis ranking, and limitation disclosures.
 - `src/tests/obdDatabase.test.ts`: 5 tests verifying DTC code queries, symptom matching, and taxonomy integrity.
 - `src/tests/storageAndMaintenance.test.ts`: 4 tests verifying garage persistence, odometer updates, service intervals, and JSON export/import.
+- `src/tests/tokenService.test.ts`: 5 tests verifying daily quota limits and customer tier upgrades.
+- `src/tests/adminService.test.ts`: 3 tests verifying admin configuration persistence and fleet seeding.
 - `src/tests/comprehensiveScenarios.test.ts`: 10 end-to-end tests validating each of the 10 required evaluation scenarios.
 
 ---
